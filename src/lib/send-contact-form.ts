@@ -4,9 +4,23 @@ import type {ContactFormActionState} from '@/src/lib/actions'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
+/**
+ * Sends the enquiry to the owner. Returns an error instead of throwing, so the
+ * form never reports a failed send as a success.
+ */
 export async function sendContactForm(
   formData: ContactFormActionState['data']
 ) {
+  const from = process.env.CONTACT_EMAIL_FROM
+  const to = process.env.CONTACT_EMAIL_TO
+  const cc = process.env.CONTACT_EMAIL_CC
+
+  if (!from || !to) {
+    const error = new Error('CONTACT_EMAIL_FROM or CONTACT_EMAIL_TO is not set')
+    console.error(error.message)
+    return error
+  }
+
   const plainText = `
     Νέα υποβολή φόρμας από το Magnus BnB:
     ---------------------------------------
@@ -19,20 +33,13 @@ export async function sendContactForm(
 
   try {
     const {error} = await resend.emails.send({
-      from: 'Magnus BnB <info@updates.magnusbnb.com>',
+      from,
+      to: splitAddresses(to),
+      cc: cc ? splitAddresses(cc) : undefined,
+      replyTo: formData.email,
+      subject: `Φόρμα επικοινωνίας - Magnus BnB${subjectTag()}`,
       react: EmailFormInternal(formData),
-      text: plainText,
-      ...(process.env.NODE_ENV === 'production'
-        ? {
-            subject: 'Φόρμα επικοινωνίας - Magnus BnB',
-            to: 'bnbmagnus@gmail.com',
-            cc: 'chrismits88@gmail.com',
-            replyTo: formData.email
-          }
-        : {
-            subject: 'Φόρμα επικοινωνίας - Magnus BnB (Dev mode)',
-            to: 'chrismits88@gmail.com'
-          })
+      text: plainText
     })
 
     if (error) {
@@ -40,6 +47,31 @@ export async function sendContactForm(
       return error
     }
   } catch (error) {
-    console.error(`Catch block error, in sendContactForm fn: `, error)
+    console.error(`sendContactForm() catch block error: ${error}`)
+    return error instanceof Error ? error : new Error(String(error))
   }
+}
+
+/**
+ * Marks test emails in the subject. VERCEL_ENV (not NODE_ENV, which is
+ * 'production' on preview deployments too) tells the live site apart; it is
+ * unset when running locally without the Vercel env.
+ */
+function subjectTag(): string {
+  switch (process.env.VERCEL_ENV) {
+    case 'production':
+      return ''
+    case 'preview':
+      return ' (Preview)'
+    default:
+      return ' (Dev mode)'
+  }
+}
+
+/** Comma-separated env value to a list of addresses. */
+function splitAddresses(value: string): string[] {
+  return value
+    .split(',')
+    .map((address) => address.trim())
+    .filter(Boolean)
 }

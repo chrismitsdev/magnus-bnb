@@ -1,5 +1,7 @@
 'use server'
 
+import {clientIp, isBotSubmission, isSpamLike} from '@chrismitsdev/contact-mail'
+import {headers} from 'next/headers'
 import {
   check,
   email,
@@ -15,8 +17,8 @@ import {
   string,
   trim
 } from 'valibot'
-import {sendContactForm} from '@/src/lib/send-contact-form'
-import {bannedKeywordPatterns} from '@/src/lib/utils'
+import {EmailFormInternal} from '@/src/components/ui/email-form-internal'
+import {contactMailer} from '@/src/lib/contact-mailer'
 
 const stringMessage = 'Πρέπει να είναι γράμματα & αριθμοί'
 const nonEmptyMessage = 'Υποχρεωτικό πεδίο'
@@ -33,14 +35,7 @@ const ContactFormSchema = object({
     string(stringMessage),
     trim(),
     nonEmpty(nonEmptyMessage),
-    email('Μη έγκυρη μορφή email'),
-    check(
-      (input) =>
-        ['@gmail.com', '@icloud.com', '@yahoo.com'].some((provider) =>
-          input.endsWith(provider)
-        ),
-      'Αποδεκτοί πάροχοι email: gmail, icloud, yahoo'
-    )
+    email('Μη έγκυρη μορφή email')
   ),
   phone: pipe(
     string(stringMessage),
@@ -53,7 +48,7 @@ const ContactFormSchema = object({
     trim(),
     nonEmpty(nonEmptyMessage),
     check(
-      (input) => !bannedKeywordPatterns.some((pattern) => pattern.test(input)),
+      (input) => !isSpamLike(input),
       'Βρέθηκε ανεπιθύμητο μήνυμα. Δοκιμάστε να αναδιατυπώσετε.'
     )
   )
@@ -64,12 +59,21 @@ type ContactFormErrors = Partial<Record<keyof ContactFormData, string>>
 export type ContactFormActionState = {
   data: ContactFormData
   errors: ContactFormErrors
-} & ({ok: null} | {ok: true} | {ok: false; type: 'validation' | 'api'})
+} & (
+  | {ok: null}
+  | {ok: true}
+  | {ok: false; type: 'validation' | 'api' | 'rateLimited'}
+)
 
 export async function contactFormAction(
   _prevState: ContactFormActionState,
   formData: FormData
 ): Promise<ContactFormActionState> {
+  // Honeypot or filled in too fast: only bots do that. Pretend success.
+  if (isBotSubmission(formData)) {
+    return {...successState}
+  }
+
   const data = Object.fromEntries(formData) as ContactFormData
   const result = safeParse(ContactFormSchema, data)
 
@@ -89,24 +93,45 @@ export async function contactFormAction(
     }
   }
 
-  const error = await sendContactForm(result.output)
-  if (error) {
+  // Resend, rate-limited per IP (3 per 10 minutes, 10 per day)
+  const {fullName, email, phone, message} = result.output
+  const sent = await contactMailer.send({
+    ip: clientIp(await headers()),
+    replyTo: email,
+    fields: result.output,
+    content: {
+      react: EmailFormInternal(result.output),
+      text: [
+        'Νέα υποβολή φόρμας από το Magnus BnB:',
+        '---------------------------------------',
+        `Ονοματεπώνυμο: ${fullName}`,
+        `Email: ${email}`,
+        `Τηλέφωνο: ${phone}`,
+        'Μήνυμα:',
+        message
+      ].join('\n')
+    }
+  })
+
+  if (!sent.ok) {
     return {
       data: result.output,
       errors: {},
       ok: false,
-      type: 'api'
+      type: sent.reason === 'rate-limited' ? 'rateLimited' : 'api'
     }
   }
 
-  return {
-    data: {
-      fullName: '',
-      email: '',
-      phone: '',
-      message: ''
-    },
-    errors: {},
-    ok: true
-  }
+  return {...successState}
+}
+
+const successState: ContactFormActionState = {
+  data: {
+    fullName: '',
+    email: '',
+    phone: '',
+    message: ''
+  },
+  errors: {},
+  ok: true
 }

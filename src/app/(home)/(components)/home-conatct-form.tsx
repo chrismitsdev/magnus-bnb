@@ -7,7 +7,7 @@ import {
   SendHorizonal,
   UserIcon
 } from 'lucide-react'
-import {useActionState} from 'react'
+import {useActionState, useEffect, useState} from 'react'
 import {Button} from '@/src/components/ui/button'
 import {Input} from '@/src/components/ui/input'
 import {Textarea} from '@/src/components/ui/textarea'
@@ -30,6 +30,12 @@ function ContactForm() {
     contactFormAction,
     initialState
   )
+  // When the form appeared; sends within seconds of it are bots
+  const [startedAt, setStartedAt] = useState('')
+
+  useEffect(() => {
+    setStartedAt(String(Date.now()))
+  }, [])
 
   return (
     <div>
@@ -37,6 +43,20 @@ function ContactForm() {
         action={action}
         noValidate
       >
+        {/* Honeypot: off-screen, so only bots fill it in */}
+        <input
+          className='absolute left-[-9999px] size-px opacity-0'
+          type='text'
+          name='website'
+          tabIndex={-1}
+          autoComplete='off'
+          aria-hidden
+        />
+        <input
+          type='hidden'
+          name='startedAt'
+          value={startedAt}
+        />
         <Input
           name='fullName'
           autoComplete='name'
@@ -92,6 +112,18 @@ function ContactForm() {
           </Typography>
           <Typography variant='small'>
             Θα σας απαντήσουμε το συντομότερο δυνατό.
+          </Typography>
+        </div>
+      )}
+      {state.ok === false && state.type !== 'validation' && (
+        <div
+          className='mt-10 p-8 bg-red-950/50 border border-red-900 text-center rounded-md'
+          role='alert'
+        >
+          <Typography variant='small'>
+            {state.type === 'rateLimited'
+              ? 'Έχετε στείλει αρκετά μηνύματα σε σύντομο χρονικό διάστημα. Προσπαθήστε ξανά σε λίγα λεπτά.'
+              : 'Η αποστολή απέτυχε λόγω τεχνικού προβλήματος. Δοκιμάστε ξανά αργότερα.'}
           </Typography>
         </div>
       )}

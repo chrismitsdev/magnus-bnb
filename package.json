@@ -7,8 +7,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "typecheck": "next typegen && tsc",
     "lint": "biome check",
-    "typecheck": "tsc",
+    "check": "pnpm typecheck && pnpm lint",
     "email": "email dev",
     "clean": "rimraf node_modules .next pnpm-lock.yaml"
   },
@@ -46,5 +47,5 @@
     "typescript": "^7.0.2",
     "valibot": "^1.6.0"
   },
-  "packageManager": "pnpm@11.22.0"
+  "packageManager": "pnpm@12.28.0"
 }

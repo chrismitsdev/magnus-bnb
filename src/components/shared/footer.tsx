@@ -1,5 +1,7 @@
-import {FacebookIcon, HeartIcon, InstagramIcon, MapIcon} from 'lucide-react'
+import {HeartIcon, MapIcon} from 'lucide-react'
 import Link from 'next/link'
+import {FacebookIcon} from '@/src/components/icons/facebook'
+import {InstagramIcon} from '@/src/components/icons/instagram'
 import {WhatsAppIcon} from '@/src/components/icons/whatsapp'
 import {Container} from '@/src/components/shared/container'
 import {Button} from '@/src/components/ui/button'

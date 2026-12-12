@@ -1,5 +1,6 @@
-import {FacebookIcon, InstagramIcon} from 'lucide-react'
 import {createElement} from 'react'
+import {FacebookIcon} from '@/src/components/icons/facebook'
+import {InstagramIcon} from '@/src/components/icons/instagram'
 import {WhatsAppIcon} from '@/src/components/icons/whatsapp'
 import {Container} from '@/src/components/shared/container'
 import {Section} from '@/src/components/shared/section'

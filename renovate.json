@@ -1,5 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>chrismitsdev/renovate-config"],
-  "ignoreDeps": ["lucide-react"]
+  "extends": ["github>chrismitsdev/renovate-config"]
 }

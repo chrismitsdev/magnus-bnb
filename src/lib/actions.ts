@@ -1,6 +1,6 @@
 'use server'
 
-import {clientIp, isBotSubmission, isSpamLike} from '@chrismitsdev/contact-mail'
+import {botSignal, clientIp, isSpamLike} from '@chrismitsdev/contact-mail'
 import {headers} from 'next/headers'
 import {
   check,
@@ -62,15 +62,16 @@ export type ContactFormActionState = {
 } & (
   | {ok: null}
   | {ok: true}
-  | {ok: false; type: 'validation' | 'api' | 'rateLimited'}
+  | {ok: false; type: 'validation' | 'api' | 'rateLimited' | 'tooFast'}
 )
 
 export async function contactFormAction(
   _prevState: ContactFormActionState,
   formData: FormData
 ): Promise<ContactFormActionState> {
-  // Honeypot or filled in too fast: only bots do that. Pretend success.
-  if (isBotSubmission(formData)) {
+  // Hidden field filled in: only bots do that. Pretend success.
+  const signal = botSignal(formData)
+  if (signal === 'honeypot') {
     return {...successState}
   }
 
@@ -90,6 +91,17 @@ export async function contactFormAction(
       },
       ok: false,
       type: 'validation'
+    }
+  }
+
+  // Sent within seconds of the form appearing: usually a bot, but autofill
+  // can be that quick, so ask to send again rather than drop it
+  if (signal === 'too-fast') {
+    return {
+      data: result.output,
+      errors: {},
+      ok: false,
+      type: 'tooFast'
     }
   }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import {ContactHoneypot} from '@chrismitsdev/contact-mail/react'
 import {
   MailIcon,
   MessageCircleIcon,
@@ -7,7 +8,7 @@ import {
   SendHorizonal,
   UserIcon
 } from 'lucide-react'
-import {useActionState, useEffect, useState} from 'react'
+import {useActionState} from 'react'
 import {Button} from '@/src/components/ui/button'
 import {Input} from '@/src/components/ui/input'
 import {Textarea} from '@/src/components/ui/textarea'
@@ -30,33 +31,13 @@ function ContactForm() {
     contactFormAction,
     initialState
   )
-  // When the form appeared; sends within seconds of it are bots
-  const [startedAt, setStartedAt] = useState('')
-
-  useEffect(() => {
-    setStartedAt(String(Date.now()))
-  }, [])
-
   return (
     <div>
       <form
         action={action}
         noValidate
       >
-        {/* Honeypot: off-screen, so only bots fill it in */}
-        <input
-          className='absolute left-[-9999px] size-px opacity-0'
-          type='text'
-          name='website'
-          tabIndex={-1}
-          autoComplete='off'
-          aria-hidden
-        />
-        <input
-          type='hidden'
-          name='startedAt'
-          value={startedAt}
-        />
+        <ContactHoneypot />
         <Input
           name='fullName'
           autoComplete='name'

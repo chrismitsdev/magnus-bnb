@@ -18,7 +18,7 @@
     "@adamscybot/react-leaflet-component-marker": "^2.0.3",
     "@biomejs/biome": "^2.6.10",
     "@chrismitsdev/contact-mail": "github:chrismitsdev/contact-mail#v1.2.1",
-    "@next/third-parties": "^16.5.1",
+    "@next/third-parties": "^16.5.2",
     "@radix-ui/react-slot": "^1.5.3",
     "@react-email/ui": "^6.11.19",
     "@tailwindcss/postcss": "^4.3.5",

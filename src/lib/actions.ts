@@ -1,6 +1,12 @@
 'use server'
 
-import {botSignal, clientIp, isSpamLike} from '@chrismitsdev/contact-mail'
+import {
+  botSignal,
+  clientIp,
+  isSpamLike,
+  isValidPhone,
+  normalizePhone
+} from '@chrismitsdev/contact-mail'
 import {headers} from 'next/headers'
 import {
   check,
@@ -12,9 +18,9 @@ import {
   nonEmpty,
   object,
   pipe,
-  regex,
   safeParse,
   string,
+  transform,
   trim
 } from 'valibot'
 import {EmailFormInternal} from '@/src/components/ui/email-form-internal'
@@ -41,7 +47,11 @@ const ContactFormSchema = object({
     string(stringMessage),
     trim(),
     nonEmpty(nonEmptyMessage),
-    regex(/^\d{10,}$/, 'Μη έγκυρη μορφή αριθμού τηλεφώνου')
+    transform(normalizePhone),
+    check(
+      isValidPhone,
+      'Μη έγκυρος αριθμός. Για εξωτερικό, βάλτε κωδικό χώρας (π.χ. +359)'
+    )
   ),
   message: pipe(
     string(stringMessage),

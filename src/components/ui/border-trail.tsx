@@ -11,6 +11,9 @@ import {cn} from '@/src/lib/utils'
  *
  * No mask, blur or box-shadow, and only CSS moves the spot: Safari on iPhone
  * couldn't redraw those on every frame and scrolling stuttered
+ *
+ * `overflow-anchor: none` keeps scroll anchoring from following the spot:
+ * Safari scrolled the page along with it whenever the form changed
  */
 function BorderTrail() {
   const ref = useRef<HTMLDivElement>(null)
@@ -20,7 +23,7 @@ function BorderTrail() {
     <div
       ref={ref}
       aria-hidden
-      className='absolute inset-0 -z-10 pointer-events-none overflow-hidden rounded-[inherit]'
+      className='absolute inset-0 -z-10 pointer-events-none overflow-hidden rounded-[inherit] [overflow-anchor:none]'
     >
       <div
         className={cn(

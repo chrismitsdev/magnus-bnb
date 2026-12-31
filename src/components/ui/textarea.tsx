@@ -50,7 +50,7 @@ function Textarea({
       )}
       {error && (
         <Typography
-          className='mt-1 self-end text-red-700'
+          className='mt-1 mb-4 self-end text-right text-red-700'
           variant='tiny'
         >
           {error}

@@ -9,7 +9,7 @@ function HomeContact() {
   return (
     <Container asChild>
       <Section>
-        <Card className='p-0 mx-auto max-w-5xl'>
+        <Card className='mx-auto max-w-5xl'>
           <div className='px-4 py-8 space-y-10 sm:px-16 sm:pt-16 sm:pb-10'>
             <CardTitle>Επικοινωνήστε μαζί μας</CardTitle>
             <CardDescription>

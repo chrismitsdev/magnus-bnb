@@ -1,49 +1,34 @@
 'use client'
 
-import {motion, type Transition} from 'motion/react'
+import {useInView} from 'motion/react'
+import {useRef} from 'react'
 import {cn} from '@/src/lib/utils'
 
-interface BorderTrailProps {
-  className?: string
-  size?: number
-  transition?: Transition
-  onAnimationComplete?: () => void
-  style?: React.CSSProperties
-}
-
-function BorderTrail({
-  className,
-  size = 200,
-  transition,
-  onAnimationComplete,
-  style
-}: BorderTrailProps) {
-  const defaultTransition: Transition = {
-    repeat: Infinity,
-    duration: 5,
-    ease: 'linear'
-  }
+/**
+ * A light that travels around the border of a card. It sits behind the card's
+ * content: a soft gradient spot, covered except for a 1px edge. The parent
+ * needs `relative isolate overflow-hidden p-px`.
+ *
+ * No mask, blur or box-shadow, and only CSS moves the spot: Safari on iPhone
+ * couldn't redraw those on every frame and scrolling stuttered
+ */
+function BorderTrail() {
+  const ref = useRef<HTMLDivElement>(null)
+  const isInView = useInView(ref)
 
   return (
-    <div className='h-full pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent [mask-clip:padding-box,border-box] mask-intersect mask-[linear-gradient(transparent,_transparent),_linear-gradient(#000,_#000)]'>
-      <motion.div
-        className={cn('absolute aspect-square bg-accent', className)}
-        style={{
-          width: size,
-          offsetPath: `rect(0 auto auto 0 round ${size}px)`,
-          boxShadow: `
-            0 0 60px 30px hsl(45 95% 60% / 1),
-            0 0 100px 60px hsl(45 95% 50% / 0.5),
-            0 0 140px 90px hsl(45 95% 40% / 0.10)
-          `,
-          ...style
-        }}
-        animate={{
-          offsetDistance: ['0%', '100%']
-        }}
-        transition={transition || defaultTransition}
-        onAnimationComplete={onAnimationComplete}
+    <div
+      ref={ref}
+      aria-hidden
+      className='absolute inset-0 -z-10 pointer-events-none overflow-hidden rounded-[inherit]'
+    >
+      <div
+        className={cn(
+          'absolute size-110 bg-[radial-gradient(closest-side,var(--color-accent)_45%,transparent)] [offset-path:rect(0_auto_auto_0_round_200px)] will-change-transform animate-border-trail motion-reduce:animate-none',
+          !isInView && '[animation-play-state:paused]'
+        )}
       />
+      <div className='absolute inset-px rounded-[inherit] bg-[color-mix(in_srgb,var(--color-accent)_10%,var(--color-background))]' />
     </div>
   )
 }

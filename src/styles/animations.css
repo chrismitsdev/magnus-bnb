@@ -1,4 +1,15 @@
 @theme {
+  --animate-border-trail: border-trail 5s linear infinite;
+
+  @keyframes border-trail {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
+  }
+
   @keyframes collapsible-open {
     from {
       height: 0;

@@ -11,7 +11,7 @@ function Card({
   return (
     <div
       className={cn(
-        'relative overflow-hidden bg-accent/10 border border-accent/15 rounded-md shadow-small',
+        'relative isolate overflow-hidden p-px bg-accent/10 border border-accent/15 rounded-md shadow-small',
         className
       )}
       {...props}

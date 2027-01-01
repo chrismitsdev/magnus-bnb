@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 export default function RootLayout({children}: LayoutProps<'/'>) {
   return (
     <html
-      lang='en'
+      lang='el'
       className={`${poppins.variable} ${playfair.variable}`}
     >
       <body>

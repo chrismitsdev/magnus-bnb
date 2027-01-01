@@ -34,7 +34,7 @@ const ContactFormSchema = object({
     string(stringMessage),
     trim(),
     nonEmpty(nonEmptyMessage),
-    minLength(4, 'Tουλάχιστον 4 χαρακτήρες'),
+    minLength(4, 'Τουλάχιστον 4 χαρακτήρες'),
     maxLength(50, 'Μέγιστο 50 χαρακτήρες')
   ),
   email: pipe(
